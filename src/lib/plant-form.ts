@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CARE_NOTES_MAX, careTips } from "./care-notes";
 
 const text = (label: string) =>
   z.string().trim().min(1, `${label} is required.`).max(500, `${label} is too long.`);
@@ -8,6 +9,15 @@ const optionalText = z
   .trim()
   .max(500, "A translation is too long.")
   .optional()
+  .transform((value) => value || null);
+
+// One tip per line. Blank lines and stray spaces are dropped before the length check.
+const careNotes = z
+  .string()
+  .max(CARE_NOTES_MAX * 2)
+  .optional()
+  .transform((value) => careTips(value).join("\n"))
+  .pipe(z.string().max(CARE_NOTES_MAX, `Growing tips can't be more than ${CARE_NOTES_MAX} characters.`))
   .transform((value) => value || null);
 
 const commaList = (value: string) =>
@@ -69,6 +79,8 @@ export const plantFormSchema = z
     lifeCycle: z.enum(["annual", "perennial"]),
     lifespanYearsMin: optionalYears,
     lifespanYearsMax: optionalYears,
+    careNotes,
+    careNotesZh: careNotes,
     nameZh: optionalText,
     soilTypeZh: optionalText,
     sunlightZh: optionalText,

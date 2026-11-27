@@ -58,3 +58,17 @@ test("lifespan must be a sensible whole-number range", () => {
   assert.equal(form({ lifespanYearsMin: "2.5" }).success, false);
   assert.equal(form({ lifeCycle: "biennial" }).success, false);
 });
+
+test("growing tips keep one tip per line and drop blank lines", () => {
+  const result = form({ careNotes: "  Shade in summer \r\n\n\nFull sun in winter  ", careNotesZh: "" });
+  assert.ok(result.success);
+  assert.equal(result.data.careNotes, "Shade in summer\nFull sun in winter");
+  assert.equal(result.data.careNotesZh, null);
+});
+
+test("growing tips are optional and have a length limit", () => {
+  const result = form({});
+  assert.ok(result.success);
+  assert.equal(result.data.careNotes, null);
+  assert.equal(form({ careNotes: "x".repeat(2001) }).success, false);
+});

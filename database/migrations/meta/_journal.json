@@ -29,6 +29,13 @@
       "when": 1794292524400,
       "tag": "0003_images",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795779312367,
+      "tag": "0004_care_notes",
+      "breakpoints": true
     }
   ]
 }

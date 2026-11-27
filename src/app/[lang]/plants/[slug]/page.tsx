@@ -8,6 +8,7 @@ import { YearTimeline } from "@/components/plants/year-timeline";
 import { IMAGE_KINDS } from "@/db/schema";
 import { localePath } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { careTips } from "@/lib/care-notes";
 import { harvestMonths } from "@/lib/months";
 import { getPlantBySlug } from "@/server/plants";
 
@@ -59,6 +60,7 @@ async function PlantDetail({ params }: Pick<PageProps<"/[lang]/plants/[slug]">, 
         : t.lifeCycle[plant.lifeCycle],
     ],
   ];
+  const tips = careTips(plant.careNotes);
 
   return (
     // grid-cols-1 caps the column at the screen width, so wide content scrolls instead of stretching the page.
@@ -91,6 +93,17 @@ async function PlantDetail({ params }: Pick<PageProps<"/[lang]/plants/[slug]">, 
             ))}
           </dl>
         </section>
+
+        {tips.length > 0 && (
+          <section className="mt-8">
+            <h2 className="font-display text-xl font-semibold">{t.growingTips}</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted marker:text-leaf">
+              {tips.map((tip, index) => (
+                <li key={index}>{tip}</li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </article>
   );

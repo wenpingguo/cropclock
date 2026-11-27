@@ -6,6 +6,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { IMAGE_KINDS, images, plants, type ImageCredit, type ImageCredits, type ImageKind } from "@/db/schema";
 import { seedPlants } from "./plants";
+import { CARE_NOTES } from "./care-notes";
 import { CARE_TEXT_ZH, PLANT_NAMES_ZH } from "./translations-zh";
 import { slugify } from "@/lib/slug";
 
@@ -32,6 +33,11 @@ export function translate(plant: (typeof seedPlants)[number]) {
   };
 }
 
+export function careNotes(plant: (typeof seedPlants)[number]) {
+  const notes = CARE_NOTES[plant.name];
+  return { careNotes: notes?.en.join("\n") ?? null, careNotesZh: notes?.zh.join("\n") ?? null };
+}
+
 async function loadManifest(): Promise<SeedImageManifest> {
   try {
     return JSON.parse(await readFile(path.join(SEED_IMAGE_DIR, "manifest.json"), "utf8"));
@@ -44,13 +50,13 @@ async function main() {
   // New plants are inserted; existing ones keep their admin edits and view counts.
   const inserted = await db
     .insert(plants)
-    .values(seedPlants.map((plant) => ({ ...plant, ...translate(plant), slug: slugify(plant.name) })))
+    .values(seedPlants.map((plant) => ({ ...plant, ...translate(plant), ...careNotes(plant), slug: slugify(plant.name) })))
     .onConflictDoNothing({ target: plants.slug })
     .returning({ id: plants.id });
   console.log(`Added ${inserted.length} of ${seedPlants.length} plants.`);
 
   const manifest = await loadManifest();
-  let translated = 0;
+  let filled = 0;
   let imagesAdded = 0;
 
   for (const plant of seedPlants) {
@@ -58,13 +64,13 @@ async function main() {
     const [row] = await db.select().from(plants).where(eq(plants.slug, slug)).limit(1);
     if (!row) continue;
 
-    // Fill only blank fields, so translations or images an admin set are kept.
-    const zh = translate(plant);
+    // Fill only blank fields, so translations, tips or images an admin set are kept.
+    const text = { ...translate(plant), ...careNotes(plant) };
     const update: Partial<typeof plants.$inferInsert> = {};
-    for (const key of Object.keys(zh) as (keyof typeof zh)[]) {
-      if (row[key] === null && zh[key] !== null) Object.assign(update, { [key]: zh[key] });
+    for (const key of Object.keys(text) as (keyof typeof text)[]) {
+      if (row[key] === null && text[key] !== null) Object.assign(update, { [key]: text[key] });
     }
-    if (Object.keys(update).length) translated++;
+    if (Object.keys(update).length) filled++;
 
     const credits: ImageCredits = { ...row.imageCredits };
     for (const kind of IMAGE_KINDS) {
@@ -82,7 +88,7 @@ async function main() {
 
     await db.update(plants).set(update).where(eq(plants.id, row.id));
   }
-  console.log(`Translated ${translated} plants and added ${imagesAdded} images.`);
+  console.log(`Filled blank text for ${filled} plants and added ${imagesAdded} images.`);
 }
 
 main().finally(() => sql.end());

@@ -8,6 +8,7 @@ import type { ImageCredit, ImageKind, LifeCycle, Plant } from "@/db/schema";
 import { imageUrl } from "@/lib/image-url";
 import { shrinkImage } from "@/lib/shrink-image";
 import { MONTHS, monthName } from "@/lib/months";
+import { CARE_NOTES_MAX } from "@/lib/care-notes";
 
 const input = "mt-1 w-full rounded-md border border-line bg-card px-3 py-2";
 
@@ -34,6 +35,28 @@ function OptionalField({ name, label, value, lang }: { name: string; label: stri
   return (
     <Field label={label} htmlFor={name}>
       <input id={name} name={name} lang={lang} defaultValue={value ?? ""} maxLength={500} className={input} />
+    </Field>
+  );
+}
+
+function NotesField({ name, label, value, lang, help }: { name: string; label: string; value?: string | null; lang?: string; help?: string }) {
+  return (
+    <Field label={label} htmlFor={name}>
+      <textarea
+        id={name}
+        name={name}
+        lang={lang}
+        rows={4}
+        defaultValue={value ?? ""}
+        maxLength={CARE_NOTES_MAX}
+        aria-describedby={help ? `${name}-help` : undefined}
+        className={input}
+      />
+      {help && (
+        <p id={`${name}-help`} className="mt-1 text-sm text-muted">
+          {help}
+        </p>
+      )}
     </Field>
   );
 }
@@ -227,6 +250,12 @@ export function PlantForm({ plant }: { plant?: Plant }) {
             </div>
           </fieldset>
         )}
+        <NotesField
+          name="careNotes"
+          label="Growing tips (optional)"
+          value={plant?.careNotes}
+          help="One tip per line; each line shows as a bullet on the plant page. Use it for anything the fields above can't say, like shade in summer or bitter leaves in hot weather."
+        />
       </section>
 
       <section className="space-y-4">
@@ -240,6 +269,7 @@ export function PlantForm({ plant }: { plant?: Plant }) {
         <OptionalField name="wateringZh" label="Watering frequency (中文)" value={plant?.wateringZh} lang="zh-CN" />
         <OptionalField name="spacingZh" label="Spacing (中文)" value={plant?.spacingZh} lang="zh-CN" />
         <OptionalField name="companionPlantsZh" label="Companion plants (中文, comma separated)" value={plant?.companionPlantsZh?.join("、")} lang="zh-CN" />
+        <NotesField name="careNotesZh" label="Growing tips (中文, one per line)" value={plant?.careNotesZh} lang="zh-CN" />
       </section>
 
       {state.error && (

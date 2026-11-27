@@ -42,6 +42,7 @@ export const plants = pgTable(
     wateringZh: text("watering_zh"),
     spacingZh: text("spacing_zh"),
     companionPlantsZh: text("companion_plants_zh").array(),
+    careNotesZh: text("care_notes_zh"),
 
     // Paths relative to the upload store. Null until an image is uploaded.
     imageAdult: text("image_adult"),
@@ -66,6 +67,8 @@ export const plants = pgTable(
     // How many years a perennial stays productive. Null for annuals or when unknown.
     lifespanYearsMin: integer("lifespan_years_min"),
     lifespanYearsMax: integer("lifespan_years_max"),
+    // Free-form growing tips, one per line, e.g. seasonal shade or bitterness in summer. Null when there are none.
+    careNotes: text("care_notes"),
 
     // Never select this in public queries: it stays server-side and admin-only.
     popularity: integer("popularity").notNull().default(0),

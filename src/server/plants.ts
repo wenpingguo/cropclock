@@ -84,13 +84,15 @@ export async function getPlantBySlug(slug: string, locale: Locale) {
       lifeCycle: plants.lifeCycle,
       lifespanYearsMin: plants.lifespanYearsMin,
       lifespanYearsMax: plants.lifespanYearsMax,
+      careNotes: plants.careNotes,
+      careNotesZh: plants.careNotesZh,
     })
     .from(plants)
     .where(eq(plants.slug, slug))
     .limit(1);
   if (!plant) return null;
 
-  const { nameZh, soilTypeZh, sunlightZh, wateringZh, spacingZh, companionPlantsZh, ...english } =
+  const { nameZh, soilTypeZh, sunlightZh, wateringZh, spacingZh, companionPlantsZh, careNotesZh, ...english } =
     plant;
   if (locale !== "zh") return english;
   return {
@@ -101,6 +103,7 @@ export async function getPlantBySlug(slug: string, locale: Locale) {
     watering: wateringZh || english.watering,
     spacing: spacingZh || english.spacing,
     companionPlants: companionPlantsZh?.length ? companionPlantsZh : english.companionPlants,
+    careNotes: careNotesZh || english.careNotes,
   };
 }
 

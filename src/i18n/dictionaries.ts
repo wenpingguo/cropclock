@@ -41,6 +41,7 @@ const en = {
   listSeparator: ", ",
   colon: ": ",
   careInstructions: "Care instructions",
+  growingTips: "Growing tips",
   care: {
     soilType: "Soil type",
     ph: "Optimal pH",
@@ -125,6 +126,7 @@ const zh: Dictionary = {
   listSeparator: "、",
   colon: "：",
   careInstructions: "养护说明",
+  growingTips: "种植小贴士",
   care: {
     soilType: "土壤类型",
     ph: "适宜 pH 值",
